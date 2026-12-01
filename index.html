@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generasi Rabbani Journey — Buku Penghubung & Monev TP 2026/2027</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Pengaturan Khusus Cetak / Print PDF */
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================================
+       NOTIFIKASI TOAST GLOBAL (PENGGANTI ALERT)
+       ========================================================================= -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- =========================================================================
+       HALAMAN LOGIN
+       ========================================================================= -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-teal-800 to-slate-900">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-emerald-100">
+      <div class="bg-emerald-700 p-8 text-center text-white relative">
+        <div class="w-16 h-16 bg-white/15 backdrop-blur rounded-2xl mx-auto flex items-center justify-center mb-4 border border-white/25">
+          <i data-lucide="book-open-check" class="w-8 h-8 text-amber-300"></i>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight">GENERASI RABBANI JOURNEY</h1>
+        <p class="text-emerald-100 text-xs mt-1 font-medium">SMPIT Generasi Rabbani Kota Bengkulu • TP 2026/2027</p>
+        <span class="inline-block mt-3 px-3 py-1 bg-amber-400/20 text-amber-200 border border-amber-300/30 rounded-full text-[11px] font-semibold">
+          Siklus Sayyidul Ayyam (Jum'at – Kamis)
+        </span>
+      </div>
+
+      <form id="loginForm" class="p-8 space-y-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username / NIS</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="text" id="loginUsername" required placeholder="Contoh: admin / NIS siswa / ortu_NIS"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="password" id="loginPassword" required placeholder="Masukkan kata sandi"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm outline-none transition" />
+          </div>
+        </div>
+
+        <button type="submit" id="btnLogin"
+          class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2 text-sm">
+          <span>Masuk ke Buku Penghubung</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
+          <p class="font-bold text-slate-700">Status Koneksi Database:</p>
+          <p id="sbStatusText" class="text-emerald-700 font-medium break-all">Terhubung ke: https://fbepiqklgxkjubxszqed.supabase.co</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       DASHBOARD UTAMA APLIKASI
+       ========================================================================= -->
+  <div id="appView" class="hidden flex-1 flex flex-col">
+    <!-- Top Navbar -->
+    <header class="bg-emerald-800 text-white shadow-md sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center">
+            <i data-lucide="book-heart" class="w-6 h-6 text-amber-300"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-sm sm:text-base leading-tight">GENERASI RABBANI JOURNEY</h1>
+            <p class="text-[11px] text-emerald-200">Monev Pembiasaan & Karakter Islami TP 2026/2027</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right hidden sm:block">
+            <p id="navUserName" class="text-xs font-bold text-white">-</p>
+            <span id="navUserRole" class="inline-block px-2 py-0.5 bg-amber-400/20 text-amber-200 rounded text-[10px] font-bold uppercase">-</span>
+          </div>
+          <button onclick="logout()" class="bg-red-600/90 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-emerald-900/70 border-t border-emerald-700/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 py-1.5" id="mainNavTabs">
+          <button onclick="switchTab('worksheet')" data-tab="worksheet" class="nav-tab px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap bg-white text-emerald-900 shadow-sm">
+            <i data-lucide="calendar-check-2" class="w-4 h-4"></i> Jurnal & Rencana Pekanan
+          </button>
+          <button onclick="switchTab('report')" data-tab="report" class="nav-tab px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap text-emerald-100 hover:bg-white/10">
+            <i data-lucide="printer" class="w-4 h-4"></i> Rapor Capaian & Cetak PDF
+          </button>
+          <button onclick="switchTab('monev')" data-tab="monev" id="tabBtnMonev" class="nav-tab px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap text-emerald-100 hover:bg-white/10">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Monitoring Kelas (Walas)
+          </button>
+          <button onclick="switchTab('master')" data-tab="master" id="tabBtnMaster" class="nav-tab px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap text-emerald-100 hover:bg-white/10">
+            <i data-lucide="users" class="w-4 h-4"></i> Data Master (Siswa/Ortu/Walas)
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- =====================================================================
+           TAB 1: JURNAL & PERENCANAAN PEKANAN (BAGIAN A, B, C, D)
+           ===================================================================== -->
+      <section id="sec-worksheet" class="space-y-6">
+        <!-- Filter Bar -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-end gap-4">
+          <div class="flex-1 min-w-[200px]" id="wsStudentSelectWrapper">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa</label>
+            <select id="wsStudentSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-emerald-600 outline-none"></select>
+          </div>
+          <div class="flex-1 min-w-[240px]">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Siklus Pekan (Jum'at – Kamis)</label>
+            <select id="wsCycleSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-emerald-600 outline-none"></select>
+          </div>
+          <button onclick="loadWorksheet()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="folder-open" class="w-4 h-4"></i> Buka Lembar Kerja
+          </button>
+        </div>
+
+        <!-- Info Header Siswa -->
+        <div id="wsHeaderCard" class="hidden bg-gradient-to-r from-emerald-800 to-teal-700 text-white p-5 rounded-2xl shadow-md flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <span class="px-2.5 py-1 bg-white/15 rounded-lg text-[11px] font-bold uppercase tracking-wider" id="wsBadgePeriod">Pekan Ke-1</span>
+            <h2 class="text-lg sm:text-xl font-extrabold mt-1.5" id="wsStudentName">-</h2>
+            <p class="text-xs text-emerald-100 mt-0.5" id="wsStudentMeta">NIS: - | Kelas: - | Wali Kelas: - | Orang Tua: -</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-emerald-200 block">Status Lembar Kerja</span>
+            <span id="wsStatusBadge" class="inline-block mt-1 px-3 py-1 bg-amber-400 text-slate-900 rounded-full text-xs font-extrabold">DRAFT</span>
+          </div>
+        </div>
+
+        <!-- BAGIAN A: PERENCANAAN MANDIRI PEKANAN BERSAMA ORANG TUA -->
+        <div id="wsContentArea" class="hidden space-y-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-amber-50 border-b border-amber-200 px-5 py-4 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-extrabold text-amber-950 text-sm sm:text-base flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-5 h-5 text-amber-600"></i>
+                  BAGIAN A: Perencanaan Mandiri Pekanan (Kolaborasi Siswa & Orang Tua di Malam Jum'at)
+                </h3>
+                <p class="text-xs text-amber-800 mt-0.5">Susun target spesifik pekan ini bersama ayah/bunda dan langkah nyata mencapainya.</p>
+              </div>
+              <button onclick="addPlanRow()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Target
+              </button>
+            </div>
+            <div class="p-5 space-y-3" id="plansContainer"></div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+              <button onclick="savePlans()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i> Simpan Rencana Pekanan
+              </button>
+            </div>
+          </div>
+
+          <!-- BAGIAN B: JURNAL PEMBIASAAN HARIAN (29 ITEM x 7 HARI) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-emerald-50 border-b border-emerald-200 px-5 py-4 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-extrabold text-emerald-950 text-sm sm:text-base flex items-center gap-2">
+                  <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+                  BAGIAN B: Jurnal Pembiasaan Harian (Siklus Jum'at s.d. Kamis)
+                </h3>
+                <p class="text-xs text-emerald-800 mt-0.5">Centang item yang terlaksana setiap malam sebelum tidur. Untuk Sholat Wajib (0-5) & Jamaah (0-3), isi angka aktualnya.</p>
+              </div>
+              <button onclick="saveDailyLogs()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i> Simpan Jurnal Harian
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-3 font-extrabold w-12">Kode</th>
+                    <th class="p-3 font-extrabold min-w-[230px]">Item Ibadah & Pembiasaan Karakter</th>
+                    <th class="p-3 font-extrabold w-28">Target</th>
+                    <th class="p-2 text-center font-extrabold w-14">JUM</th>
+                    <th class="p-2 text-center font-extrabold w-14">SAB</th>
+                    <th class="p-2 text-center font-extrabold w-14">AHD</th>
+                    <th class="p-2 text-center font-extrabold w-14">SEN</th>
+                    <th class="p-2 text-center font-extrabold w-14">SEL</th>
+                    <th class="p-2 text-center font-extrabold w-14">RAB</th>
+                    <th class="p-2 text-center font-extrabold w-14">KAM</th>
+                  </tr>
+                </thead>
+                <tbody id="habitMatrixBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+              <button onclick="saveDailyLogs()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i> Simpan Jurnal Harian
+              </button>
+            </div>
+          </div>
+
+          <!-- BAGIAN C & D: REFLEKSI KAMIS SORE & UMPAN BALIK TRIPARTIT -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Bagian C -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 border-b pb-3">
+                <i data-lucide="message-square-heart" class="w-5 h-5 text-indigo-600"></i>
+                BAGIAN C: Refleksi & Evaluasi Mandiri (Kamis Sore)
+              </h3>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">1. Pembiasaan apa yang paling istiqomah dijaga pekan ini & mengapa?</label>
+                <textarea id="refIstiqomah" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">2. Pembiasaan apa yang sering terlewat & apa akar masalahnya?</label>
+                <textarea id="refObstacle" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">3. Aksi nyata perbaikan untuk direncanakan pada malam Jum'at:</label>
+                <textarea id="refAction" rows="2" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+            </div>
+
+            <!-- Bagian D -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 border-b pb-3">
+                <i data-lucide="handshake" class="w-5 h-5 text-emerald-600"></i>
+                BAGIAN D: Umpan Balik Kemitraan Tripartit (Orang Tua & Wali Kelas)
+              </h3>
+              <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200 space-y-2">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-extrabold text-amber-950">Catatan & Penguatan Orang Tua (Di Rumah)</label>
+                  <span id="badgeParentSign" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Belum TTD</span>
+                </div>
+                <textarea id="parentNoteInput" rows="2" placeholder="Tulis pesan ayah/bunda atas konsistensi ananda..." class="w-full p-2.5 rounded-xl border border-amber-300 bg-white text-xs outline-none"></textarea>
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer">
+                  <input type="checkbox" id="checkSignParent" class="rounded text-emerald-600" />
+                  <span>Verifikasi & Tandatangani sebagai Orang Tua</span>
+                </label>
+              </div>
+
+              <div class="bg-sky-50/70 p-3.5 rounded-xl border border-sky-200 space-y-2">
+                <div class="flex justify-between items-center">
+                  <label class="text-xs font-extrabold text-sky-950">Catatan & Evaluasi Wali Kelas (Di Sekolah)</label>
+                  <span id="badgeTeacherSign" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Belum TTD</span>
+                </div>
+                <textarea id="teacherNoteInput" rows="2" placeholder="Tulis catatan motivasi wali kelas..." class="w-full p-2.5 rounded-xl border border-sky-300 bg-white text-xs outline-none"></textarea>
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-sky-900 cursor-pointer">
+                  <input type="checkbox" id="checkSignTeacher" class="rounded text-emerald-600" />
+                  <span>Verifikasi & Tandatangani sebagai Wali Kelas</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="saveReflectionTripartit()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i> Simpan Refleksi & Verifikasi Tripartit
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 2: RAPOR POTRET CAPAIAN & CETAK PDF (PEKANAN, BULANAN, 3 BULAN)
+           ===================================================================== -->
+      <section id="sec-report" class="hidden space-y-6">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-end gap-4 no-print">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa</label>
+            <select id="repStudentSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"></select>
+          </div>
+          <div class="min-w-[180px]">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Periode Rapor</label>
+            <select id="repPeriodType" onchange="toggleReportPeriodSelector()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+              <option value="WEEKLY">Rapor Pekanan (Sayyidul Ayyam)</option>
+              <option value="MONTHLY">Rapor Bulanan</option>
+              <option value="QUARTERLY">Rapor Per 3 Bulan (Triwulan)</option>
+            </select>
+          </div>
+          <div class="min-w-[220px]" id="repCycleWrapper">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Pekan</label>
+            <select id="repCycleSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"></select>
+          </div>
+          <div class="min-w-[180px] hidden" id="repMonthWrapper">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Bulan</label>
+            <select id="repMonthSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+              <option value="7">Juli 2026</option>
+              <option value="8">Agustus 2026</option>
+              <option value="9">September 2026</option>
+              <option value="10">Oktober 2026</option>
+              <option value="11">November 2026</option>
+              <option value="12">Desember 2026</option>
+              <option value="1">Januari 2027</option>
+              <option value="2">Februari 2027</option>
+              <option value="3">Maret 2027</option>
+              <option value="4">April 2027</option>
+              <option value="5">Mei 2027</option>
+              <option value="6">Juni 2027</option>
+            </select>
+          </div>
+          <div class="min-w-[220px] hidden" id="repQuarterWrapper">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Triwulan (Per 3 Bulan)</label>
+            <select id="repQuarterSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+              <option value="1">Triwulan 1 (Juli – September 2026)</option>
+              <option value="2">Triwulan 2 (Oktober – Desember 2026)</option>
+              <option value="3">Triwulan 3 (Januari – Maret 2027)</option>
+              <option value="4">Triwulan 4 (April – Juni 2027)</option>
+            </select>
+          </div>
+          <button onclick="generateProgressReport()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+            <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i> Tampilkan Rapor
+          </button>
+          <button onclick="window.print()" id="btnPrintPdf" class="hidden bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+          </button>
+        </div>
+
+        <!-- AREA DOKUMEN RAPOR SIAP CETAK -->
+        <div id="printableReportArea" class="hidden bg-white p-8 rounded-2xl shadow-md border border-slate-200 max-w-4xl mx-auto print-container space-y-6">
+          <!-- Kop Rapor -->
+          <div class="border-b-4 border-double border-emerald-800 pb-4 text-center">
+            <p class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Yayasan Generasi Rabbani Bengkulu</p>
+            <h2 class="text-xl font-extrabold text-slate-900 uppercase mt-0.5" id="rptSchoolName">SMPIT GENERASI RABBANI KOTA BENGKULU</h2>
+            <p class="text-xs text-slate-600" id="rptSchoolAddress">Kota Bengkulu • Tahun Pelajaran 2026/2027</p>
+            <div class="mt-3 inline-block bg-emerald-800 text-white px-4 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wide" id="rptTitle">
+              RAPOR POTRET CAPAIAN PEKANAN
+            </div>
+          </div>
+
+          <!-- Identitas Siswa -->
+          <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+            <div class="space-y-1">
+              <p><span class="text-slate-500 inline-block w-28">Nama Siswa</span>: <strong id="rptStuName">-</strong></p>
+              <p><span class="text-slate-500 inline-block w-28">NIS / NISN</span>: <strong id="rptStuNis">-</strong></p>
+              <p><span class="text-slate-500 inline-block w-28">Kelas / Jenjang</span>: <strong id="rptStuClass">-</strong></p>
+            </div>
+            <div class="space-y-1">
+              <p><span class="text-slate-500 inline-block w-28">Wali Kelas</span>: <strong id="rptWalasName">-</strong></p>
+              <p><span class="text-slate-500 inline-block w-28">Orang Tua / Wali</span>: <strong id="rptParentName">-</strong></p>
+              <p><span class="text-slate-500 inline-block w-28">Jumlah Pekan</span>: <strong id="rptWeeksCount">-</strong></p>
+            </div>
+          </div>
+
+          <!-- Ringkasan Skor Karakter -->
+          <div class="grid grid-cols-3 gap-4 text-center">
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
+              <p class="text-[11px] font-bold text-emerald-800 uppercase">Capaian Keseluruhan</p>
+              <p class="text-2xl font-extrabold text-emerald-900 mt-1" id="rptOverallScore">0%</p>
+              <p class="text-xs font-bold mt-1" id="rptPredicateLabel">-</p>
+            </div>
+            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50">
+              <p class="text-[11px] font-bold text-amber-800 uppercase">I. Meraih Berkah Pagi</p>
+              <p class="text-2xl font-extrabold text-amber-900 mt-1" id="rptBerkahScore">0%</p>
+              <p class="text-[11px] text-amber-700 mt-1">Kedisiplinan & Kemandirian Pagi</p>
+            </div>
+            <div class="p-4 rounded-xl border border-sky-200 bg-sky-50">
+              <p class="text-[11px] font-bold text-sky-800 uppercase">II. Amal Ibadah & Akhlak</p>
+              <p class="text-2xl font-extrabold text-sky-900 mt-1" id="rptIbadahScore">0%</p>
+              <p class="text-[11px] text-sky-700 mt-1">Sholat, Qur'an & Karakter Islami</p>
+            </div>
+          </div>
+
+          <!-- Tabel Rincian Capaian 29 Item -->
+          <div>
+            <h4 class="font-extrabold text-xs uppercase text-slate-800 mb-2">Rincian Potret Capaian Item Pembiasaan</h4>
+            <table class="w-full border-collapse border border-slate-300 text-[11px]">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-300 p-2 text-left w-12">Kode</th>
+                  <th class="border border-slate-300 p-2 text-left">Aspek Pembiasaan Karakter & Ibadah</th>
+                  <th class="border border-slate-300 p-2 text-center w-24">Target</th>
+                  <th class="border border-slate-300 p-2 text-center w-20">Terlaksana</th>
+                  <th class="border border-slate-300 p-2 text-center w-20">Capaian</th>
+                  <th class="border border-slate-300 p-2 text-center w-32">Predikat</th>
+                </tr>
+              </thead>
+              <tbody id="rptItemsBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Rekap Target Pribadi & Refleksi -->
+          <div>
+            <h4 class="font-extrabold text-xs uppercase text-slate-800 mb-2">Rekap Perencanaan Target Pribadi & Perkembangan Pekanan</h4>
+            <table class="w-full border-collapse border border-slate-300 text-[11px]">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-300 p-2 text-center w-16">Pekan</th>
+                  <th class="border border-slate-300 p-2 text-left">Target Pribadi & Langkah Nyata</th>
+                  <th class="border border-slate-300 p-2 text-center w-24">Status</th>
+                </tr>
+              </thead>
+              <tbody id="rptPlansBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Kolom Tanda Tangan Tripartit -->
+          <div class="grid grid-cols-2 gap-8 pt-6 text-center text-xs">
+            <div>
+              <p class="text-slate-600">Mengetahui,</p>
+              <p class="font-bold text-slate-900">Orang Tua / Wali Siswa</p>
+              <div class="h-16 flex items-center justify-center my-2">
+                <span class="text-[10px] italic text-slate-400">(Terverifikasi Digital)</span>
+              </div>
+              <p class="font-extrabold underline" id="rptSignParentName">........................................</p>
+            </div>
+            <div>
+              <p class="text-slate-600" id="rptPrintDate">Kota Bengkulu, 2026</p>
+              <p class="font-bold text-slate-900">Wali Kelas / Pembimbing Adab</p>
+              <div class="h-16 flex items-center justify-center my-2">
+                <span class="text-[10px] italic text-slate-400">(Terverifikasi Digital)</span>
+              </div>
+              <p class="font-extrabold underline" id="rptSignTeacherName">........................................</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: MONITORING KELAS (WALI KELAS & ADMIN)
+           ===================================================================== -->
+      <section id="sec-monev" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-end gap-4">
+          <div class="min-w-[200px]">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Filter Kelas</label>
+            <select id="mvClassSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"></select>
+          </div>
+          <div class="min-w-[240px]">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Siklus Pekan</label>
+            <select id="mvCycleSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"></select>
+          </div>
+          <button onclick="loadMonevDashboard()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Muat Data Monev
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                  <th class="p-3.5 font-extrabold">NIS</th>
+                  <th class="p-3.5 font-extrabold">Nama Siswa</th>
+                  <th class="p-3.5 font-extrabold">Kelas</th>
+                  <th class="p-3.5 font-extrabold">Orang Tua</th>
+                  <th class="p-3.5 font-extrabold text-center">Target Rencana</th>
+                  <th class="p-3.5 font-extrabold text-center">Status Jurnal</th>
+                  <th class="p-3.5 font-extrabold text-center">TTD Ortu</th>
+                  <th class="p-3.5 font-extrabold text-center">TTD Walas</th>
+                  <th class="p-3.5 font-extrabold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="monevTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 4: INPUT DATA MASTER (SISWA, ORANG TUA, WALI KELAS, KELAS)
+           ===================================================================== -->
+      <section id="sec-master" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Form Input Wali Kelas -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 border-b pb-3">
+              <i data-lucide="user-check" class="w-5 h-5 text-emerald-700"></i> Input Data Wali Kelas
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="font-bold text-slate-700">Nama Lengkap & Gelar *</label>
+                <input type="text" id="mTeacherName" placeholder="Ustadz Ahmad, S.Pd." class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">NIP / NIY</label>
+                <input type="text" id="mTeacherNip" placeholder="19900101..." class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">Username Login *</label>
+                <input type="text" id="mTeacherUser" placeholder="walas_7a" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">Password (Default: guru123)</label>
+                <input type="password" id="mTeacherPass" placeholder="guru123" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <button onclick="submitMasterTeacher()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold">
+              Simpan Data Wali Kelas
+            </button>
+          </div>
+
+          <!-- Form Input Kelas -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 border-b pb-3">
+              <i data-lucide="school" class="w-5 h-5 text-emerald-700"></i> Input Data Kelas
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="font-bold text-slate-700">Nama Kelas *</label>
+                <input type="text" id="mClassName" placeholder="VII-A Abu Bakar" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">Jenjang *</label>
+                <select id="mClassLevel" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300">
+                  <option value="VII">VII</option>
+                  <option value="VIII">VIII</option>
+                  <option value="IX">IX</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">Wali Kelas</label>
+                <select id="mClassTeacherSelect" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300"></select>
+              </div>
+            </div>
+            <button onclick="submitMasterClass()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold">
+              Simpan Data Kelas
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Input Siswa & Orang Tua Terintegrasi -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 border-b pb-3">
+            <i data-lucide="users-round" class="w-5 h-5 text-emerald-700"></i> Input Data Siswa & Akun Orang Tua (Otomatis Terhubung)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700">NIS Siswa *</label>
+              <input type="text" id="mStuNis" placeholder="2627001" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">Nama Lengkap Siswa *</label>
+              <input type="text" id="mStuName" placeholder="Muhammad Fatih" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">Jenis Kelamin *</label>
+              <select id="mStuGender" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300">
+                <option value="L">Laki-laki (Ikhwan)</option>
+                <option value="P">Perempuan (Akhwat)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">Kelas *</label>
+              <select id="mStuClassSelect" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300"></select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">Nama Ayah</label>
+              <input type="text" id="mFatherName" placeholder="Bapak Abdullah" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">Nama Ibu</label>
+              <input type="text" id="mMotherName" placeholder="Ibu Khadijah" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">Nama Wali Utama (Tampil di Rapor) *</label>
+              <input type="text" id="mGuardianName" placeholder="Bapak Abdullah" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">No. WhatsApp Orang Tua</label>
+              <input type="text" id="mParentPhone" placeholder="0812..." class="w-full mt-1 p-2.5 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            * Sistem otomatis membuat akun login <strong>Siswa</strong> (username: <code>NIS</code>, password: <code>NIS</code>) dan akun <strong>Orang Tua</strong> (username: <code>ortu_NIS</code>, password: <code>NIS</code>).
+          </p>
+          <button onclick="submitMasterStudentAndParent()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold">
+            Simpan Data Siswa & Orang Tua
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT LOGIC & KONEKSI SUPABASE
+       ========================================================================= -->
+  <script>
+    /* ============== KONFIGURASI SUPABASE (SESUAI PROYEK ANDA) ============== */
+    const SUPABASE_CONFIG = {
+      URL: 'https://fbepiqklgxkjubxszqed.supabase.co',
+      ANON_KEY: 'sb_publishable_mKoGlkxQiCgUbby18EyjGg_XlmB-2O9', // Ambil dari Project Settings -> API -> anon public
+      BUCKET: 'genrabb-assets'
+    };
+
+    let _sbClient = null;
+    function getSupabaseClient() {
+      if (_sbClient) return _sbClient;
+      if (!SUPABASE_CONFIG.URL || !SUPABASE_CONFIG.ANON_KEY || SUPABASE_CONFIG.ANON_KEY.includes('ISI_DENGAN_ANON')) {
+        throw new Error('ANON_KEY Supabase belum diisi! Buka index.html lalu isi SUPABASE_CONFIG.ANON_KEY dari Dashboard Supabase (Project Settings -> API).');
+      }
+      _sbClient = window.supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.ANON_KEY);
+      return _sbClient;
+    }
+
+    async function callApi(action, args = []) {
+      const sb = getSupabaseClient();
+      const { data, error } = await sb.rpc('genrabb_api', {
+        p_action: action,
+        p_args: args
+      });
+      if (error) throw new Error(error.message);
+      if (data && data.success === false) throw new Error(data.message || 'Terjadi kesalahan pada server.');
+      return data;
+    }
+
+    /* ============== STATE APLIKASI ============== */
+    let currentSession = null;
+    let currentWorksheet = null;
+    let allStudents = [];
+    let allCycles = [];
+    let allClasses = [];
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white border-red-700'
+        : 'bg-emerald-800 text-white border-emerald-900';
+      el.className = `px-4 py-3 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors}`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4500);
+    }
+
+    /* ============== AUTENTIKASI ============== */
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      try {
+        const res = await callApi('loginUser', [{ username, password }]);
+        currentSession = res.session;
+        localStorage.setItem('genrabb_session', JSON.stringify(currentSession));
+        initAppAfterLogin();
+        showToast(`Selamat datang, ${currentSession.FullName}!`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem('genrabb_session');
+      currentSession = null;
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function initAppAfterLogin() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('navUserName').textContent = currentSession.FullName;
+      document.getElementById('navUserRole').textContent = currentSession.Role;
+
+      // Sembunyikan tab admin/walas jika login sebagai Siswa/Ortu
+      const isStaff = ['ADMIN', 'WALI_KELAS'].includes(currentSession.Role);
+      document.getElementById('tabBtnMonev').classList.toggle('hidden', !isStaff);
+      document.getElementById('tabBtnMaster').classList.toggle('hidden', !isStaff);
+
+      await loadInitialReferences();
+      lucide.createIcons();
+    }
+
+    async function loadInitialReferences() {
+      try {
+        const sb = getSupabaseClient();
+        // Ambil siklus pekan dari RPC atau dashboard
+        if (['ADMIN', 'WALI_KELAS'].includes(currentSession.Role)) {
+          const dash = await callApi('getClassMonevDashboard', [currentSession.token, {}]);
+          allCycles = dash.cycles || [];
+          allClasses = dash.classes || [];
+          allStudents = dash.studentsMonev || [];
+        } else {
+          // Untuk Siswa / Orang Tua, ambil daftar siklus & data anaknya
+          const dash = await callApi('getClassMonevDashboard', [currentSession.token, {}]).catch(() => null);
+          if (dash) {
+            allCycles = dash.cycles || [];
+          }
+        }
+
+        populateDropdowns();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function populateDropdowns() {
+      const cycleOptions = allCycles.map(c =>
+        `<option value="${c.CycleID}">Pekan ${c.WeekNumber} (${c.MonthName}) • Jum'at ${c.FridayDate} s.d. Kamis ${c.ThursdayDate}</option>`
+      ).join('');
+
+      document.getElementById('wsCycleSelect').innerHTML = cycleOptions;
+      document.getElementById('repCycleSelect').innerHTML = cycleOptions;
+      document.getElementById('mvCycleSelect').innerHTML = cycleOptions;
+
+      const classOptions = allClasses.map(cl => `<option value="${cl.ClassID}">${cl.ClassName} (Tingkat ${cl.GradeLevel})</option>`).join('');
+      document.getElementById('mvClassSelect').innerHTML = `<option value="">-- Semua Kelas --</option>` + classOptions;
+      document.getElementById('mStuClassSelect').innerHTML = classOptions;
+
+      if (currentSession.Role === 'SISWA') {
+        const opt = `<option value="${currentSession.RefID}">${currentSession.FullName}</option>`;
+        document.getElementById('wsStudentSelect').innerHTML = opt;
+        document.getElementById('repStudentSelect').innerHTML = opt;
+      } else {
+        const stuOpts = allStudents.map(s => `<option value="${s.StudentID}">${s.FullName} (${s.ClassName || '-'} - NIS: ${s.NIS})</option>`).join('');
+        document.getElementById('wsStudentSelect').innerHTML = stuOpts;
+        document.getElementById('repStudentSelect').innerHTML = stuOpts;
+      }
+    }
+
+    function switchTab(tabName) {
+      ['worksheet', 'report', 'monev', 'master'].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap bg-white text-emerald-900 shadow-sm'
+          : 'nav-tab px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap text-emerald-100 hover:bg-white/10';
+      });
+      if (tabName === 'monev') loadMonevDashboard();
+      lucide.createIcons();
+    }
+
+    /* ============== LEMBAR KERJA PEKANAN (BAGIAN A, B, C, D) ============== */
+    async function loadWorksheet() {
+      const studentId = document.getElementById('wsStudentSelect').value;
+      const cycleId = document.getElementById('wsCycleSelect').value;
+      if (!studentId || !cycleId) return showToast('Pilih siswa dan siklus pekan terlebih dahulu.', 'error');
+
+      try {
+        const res = await callApi('getWeeklyWorksheet', [currentSession.token, studentId, cycleId]);
+        currentWorksheet = res;
+
+        document.getElementById('wsHeaderCard').classList.remove('hidden');
+        document.getElementById('wsContentArea').classList.remove('hidden');
+
+        document.getElementById('wsBadgePeriod').textContent = `Pekan Ke-${res.cycle.WeekNumber} • ${res.cycle.MonthName} (${res.cycle.FridayDate} s.d. ${res.cycle.ThursdayDate})`;
+        document.getElementById('wsStudentName').textContent = res.student.FullName;
+        document.getElementById('wsStudentMeta').textContent = `NIS: ${res.student.NIS} | Kelas: ${res.student.ClassName} | Wali Kelas: ${res.student.HomeroomTeacherName} | Orang Tua: ${res.student.GuardianName}`;
+        document.getElementById('wsStatusBadge').textContent = res.report.Status;
+
+        // Render Bagian A: Plans
+        renderPlans(res.weeklyPlans || []);
+
+        // Render Bagian B: 29 Habit Matrix
+        renderHabitMatrix(res.habitMatrix || []);
+
+        // Render Bagian C & D
+        document.getElementById('refIstiqomah').value = res.report.ReflectionIstiqomah || '';
+        document.getElementById('refObstacle').value = res.report.ReflectionObstacle || '';
+        document.getElementById('refAction').value = res.report.ReflectionAction || '';
+
+        document.getElementById('parentNoteInput').value = res.report.ParentNote || '';
+        document.getElementById('checkSignParent').checked = res.report.IsParentSigned === 'TRUE';
+        document.getElementById('badgeParentSign').textContent = res.report.IsParentSigned === 'TRUE' ? `Tertanda: ${res.report.ParentVerifiedBy}` : 'Belum TTD';
+
+        document.getElementById('teacherNoteInput').value = res.report.TeacherNote || '';
+        document.getElementById('checkSignTeacher').checked = res.report.IsTeacherSigned === 'TRUE';
+        document.getElementById('badgeTeacherSign').textContent = res.report.IsTeacherSigned === 'TRUE' ? `Tertanda: ${res.report.TeacherVerifiedBy}` : 'Belum TTD';
+
+        lucide.createIcons();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderPlans(plans) {
+      const container = document.getElementById('plansContainer');
+      if (plans.length === 0) {
+        plans = [{ PersonalTarget: '', ConcreteSteps: '', ParentSupportNote: '', IsAchieved: 'PENDING' }];
+      }
+      container.innerHTML = plans.map((p, idx) => `
+        <div class="plan-row grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 items-start">
+          <div class="md:col-span-4">
+            <label class="text-[11px] font-bold text-slate-600">Target Pribadi #${idx + 1}</label>
+            <input type="text" class="plan-target w-full mt-1 p-2 rounded-lg border border-slate-300 text-xs" value="${p.PersonalTarget || ''}" placeholder="Contoh: Tilawah 1 juz pekan ini" />
+          </div>
+          <div class="md:col-span-4">
+            <label class="text-[11px] font-bold text-slate-600">Langkah Nyata Mencapainya</label>
+            <input type="text" class="plan-steps w-full mt-1 p-2 rounded-lg border border-slate-300 text-xs" value="${p.ConcreteSteps || ''}" placeholder="Contoh: Membaca 3 halaman setiap ba'da Subuh" />
+          </div>
+          <div class="md:col-span-4">
+            <label class="text-[11px] font-bold text-amber-800">Dukungan / Kesepakatan Orang Tua</label>
+            <input type="text" class="plan-support w-full mt-1 p-2 rounded-lg border border-amber-300 bg-white text-xs" value="${p.ParentSupportNote || ''}" placeholder="Contoh: Ayah/Bunda menyimak ba'da Maghrib" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPlanRow() {
+      const container = document.getElementById('plansContainer');
+      const count = container.querySelectorAll('.plan-row').length + 1;
+      const div = document.createElement('div');
+      div.className = 'plan-row grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 items-start';
+      div.innerHTML = `
+        <div class="md:col-span-4">
+          <label class="text-[11px] font-bold text-slate-600">Target Pribadi #${count}</label>
+          <input type="text" class="plan-target w-full mt-1 p-2 rounded-lg border border-slate-300 text-xs" placeholder="Target tambahan..." />
+        </div>
+        <div class="md:col-span-4">
+          <label class="text-[11px] font-bold text-slate-600">Langkah Nyata Mencapainya</label>
+          <input type="text" class="plan-steps w-full mt-1 p-2 rounded-lg border border-slate-300 text-xs" placeholder="Cara mencapainya..." />
+        </div>
+        <div class="md:col-span-4">
+          <label class="text-[11px] font-bold text-amber-800">Dukungan / Kesepakatan Orang Tua</label>
+          <input type="text" class="plan-support w-full mt-1 p-2 rounded-lg border border-amber-300 bg-white text-xs" placeholder="Dukungan orang tua..." />
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    async function savePlans() {
+      const rows = document.querySelectorAll('.plan-row');
+      const plans = Array.from(rows).map(r => ({
+        PersonalTarget: r.querySelector('.plan-target').value.trim(),
+        ConcreteSteps: r.querySelector('.plan-steps').value.trim(),
+        ParentSupportNote: r.querySelector('.plan-support').value.trim()
+      })).filter(p => p.PersonalTarget !== '');
+
+      try {
+        const res = await callApi('saveWeeklyPlanning', [currentSession.token, {
+          StudentID: currentWorksheet.student.StudentID,
+          CycleID: currentWorksheet.cycle.CycleID,
+          plans
+        }]);
+        showToast(res.message);
+        loadWorksheet();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderHabitMatrix(matrix) {
+      const tbody = document.getElementById('habitMatrixBody');
+      let lastCat = '';
+      let html = '';
+
+      matrix.forEach(item => {
+        if (item.CategoryTitle !== lastCat) {
+          lastCat = item.CategoryTitle;
+          html += `
+            <tr class="bg-emerald-900/10">
+              <td colspan="10" class="px-3 py-2 font-extrabold text-emerald-950 text-xs">${item.CategoryTitle}</td>
+            </tr>
+          `;
+        }
+
+        const isNumeric = ['HBT-11', 'HBT-12'].includes(item.ItemID);
+        const daysHtml = item.Days.map(d => {
+          if (isNumeric) {
+            return `
+              <td class="p-1.5 text-center">
+                <input type="number" min="0" max="${item.TargetPerDay}" value="${d.ActualCount || 0}"
+                  data-item="${item.ItemID}" data-day="${d.DayIndex}" data-numeric="1"
+                  class="habit-input w-11 text-center p-1 rounded border border-slate-300 font-bold text-xs" />
+              </td>
+            `;
+          }
+          return `
+            <td class="p-1.5 text-center">
+              <input type="checkbox" ${d.IsDone ? 'checked' : ''}
+                data-item="${item.ItemID}" data-day="${d.DayIndex}" data-numeric="0"
+                class="habit-input w-4 h-4 rounded text-emerald-600 cursor-pointer" />
+            </td>
+          `;
+        }).join('');
+
+        html += `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold text-slate-600">${item.ItemCode}</td>
+            <td class="p-2.5 font-semibold text-slate-800">${item.ItemName}</td>
+            <td class="p-2.5 text-slate-500">${item.TargetDescription}</td>
+            ${daysHtml}
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    async function saveDailyLogs() {
+      const inputs = document.querySelectorAll('.habit-input');
+      const logs = Array.from(inputs).map(inp => {
+        const isNum = inp.dataset.numeric === '1';
+        const val = isNum ? parseInt(inp.value || '0', 10) : (inp.checked ? 1 : 0);
+        return {
+          ItemID: inp.dataset.item,
+          DayIndex: parseInt(inp.dataset.day, 10),
+          IsDone: val > 0,
+          ActualCount: val
+        };
+      });
+
+      try {
+        const res = await callApi('saveDailyHabitLogs', [currentSession.token, {
+          StudentID: currentWorksheet.student.StudentID,
+          CycleID: currentWorksheet.cycle.CycleID,
+          logs
+        }]);
+        showToast(res.message);
+        loadWorksheet();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function saveReflectionTripartit() {
+      try {
+        const res = await callApi('saveReflectionAndFeedback', [currentSession.token, {
+          StudentID: currentWorksheet.student.StudentID,
+          CycleID: currentWorksheet.cycle.CycleID,
+          ReflectionIstiqomah: document.getElementById('refIstiqomah').value,
+          ReflectionObstacle: document.getElementById('refObstacle').value,
+          ReflectionAction: document.getElementById('refAction').value,
+          ParentNote: document.getElementById('parentNoteInput').value,
+          SignParent: document.getElementById('checkSignParent').checked,
+          TeacherNote: document.getElementById('teacherNoteInput').value,
+          SignTeacher: document.getElementById('checkSignTeacher').checked
+        }]);
+        showToast(res.message);
+        loadWorksheet();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    /* ============== RAPOR CAPAIAN & PRINT PDF ============== */
+    function toggleReportPeriodSelector() {
+      const type = document.getElementById('repPeriodType').value;
+      document.getElementById('repCycleWrapper').classList.toggle('hidden', type !== 'WEEKLY');
+      document.getElementById('repMonthWrapper').classList.toggle('hidden', type !== 'MONTHLY');
+      document.getElementById('repQuarterWrapper').classList.toggle('hidden', type !== 'QUARTERLY');
+    }
+
+    async function generateProgressReport() {
+      const studentId = document.getElementById('repStudentSelect').value;
+      const periodType = document.getElementById('repPeriodType').value;
+      const payload = {
+        StudentID: studentId,
+        PeriodType: periodType,
+        CycleID: document.getElementById('repCycleSelect').value,
+        MonthNumber: parseInt(document.getElementById('repMonthSelect').value, 10),
+        QuarterNumber: parseInt(document.getElementById('repQuarterSelect').value, 10)
+      };
+
+      try {
+        const res = await callApi('getStudentProgressReport', [currentSession.token, payload]);
+        document.getElementById('printableReportArea').classList.remove('hidden');
+        document.getElementById('btnPrintPdf').classList.remove('hidden');
+
+        document.getElementById('rptTitle').textContent = res.printMetadata.reportTitle;
+        document.getElementById('rptStuName').textContent = res.studentProfile.FullName;
+        document.getElementById('rptStuNis').textContent = `${res.studentProfile.NIS} / ${res.studentProfile.NISN || '-'}`;
+        document.getElementById('rptStuClass').textContent = `${res.studentProfile.ClassName} (Tingkat ${res.studentProfile.GradeLevel})`;
+        document.getElementById('rptWalasName').textContent = res.studentProfile.HomeroomTeacher.Name;
+        document.getElementById('rptParentName').textContent = res.studentProfile.Parent.GuardianName;
+        document.getElementById('rptWeeksCount').textContent = `${res.summary.totalWeeksEvaluated} Pekan Evaluasi`;
+
+        document.getElementById('rptOverallScore').textContent = `${res.summary.overallScore}%`;
+        document.getElementById('rptPredicateLabel').textContent = res.summary.predicate.label;
+        document.getElementById('rptPredicateLabel').style.color = res.summary.predicate.color;
+        document.getElementById('rptBerkahScore').textContent = `${res.summary.berkahPagiScore}%`;
+        document.getElementById('rptIbadahScore').textContent = `${res.summary.amalIbadahScore}%`;
+
+        document.getElementById('rptItemsBody').innerHTML = res.habitItemsBreakdown.map(it => `
+          <tr>
+            <td class="border border-slate-300 p-1.5 font-bold">${it.ItemCode}</td>
+            <td class="border border-slate-300 p-1.5">${it.ItemName}</td>
+            <td class="border border-slate-300 p-1.5 text-center">${it.TotalTarget}x</td>
+            <td class="border border-slate-300 p-1.5 text-center font-bold">${it.TotalAchieved}x</td>
+            <td class="border border-slate-300 p-1.5 text-center font-extrabold">${it.Percentage}%</td>
+            <td class="border border-slate-300 p-1.5 text-center font-bold" style="color:${it.Predicate.color}">${it.Predicate.label}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('rptPlansBody').innerHTML = res.personalPlansHistory.length > 0
+          ? res.personalPlansHistory.map(pl => `
+              <tr>
+                <td class="border border-slate-300 p-1.5 text-center font-bold">Pekan ${pl.WeekNumber}</td>
+                <td class="border border-slate-300 p-1.5"><strong>${pl.PersonalTarget}</strong><br/><span class="text-slate-600">Langkah: ${pl.ConcreteSteps}</span></td>
+                <td class="border border-slate-300 p-1.5 text-center font-bold">${pl.IsAchieved}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="3" class="border border-slate-300 p-2 text-center text-slate-500">Belum ada catatan target pribadi pada periode ini.</td></tr>`;
+
+        document.getElementById('rptSignParentName').textContent = res.studentProfile.Parent.GuardianName;
+        document.getElementById('rptSignTeacherName').textContent = res.studentProfile.HomeroomTeacher.Name;
+        document.getElementById('rptPrintDate').textContent = `Kota Bengkulu, ${res.printMetadata.printedAt.split(' ')[0]}`;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    /* ============== MONEV KELAS & MASTER DATA ============== */
+    async function loadMonevDashboard() {
+      const classId = document.getElementById('mvClassSelect').value;
+      const cycleId = document.getElementById('mvCycleSelect').value;
+      try {
+        const res = await callApi('getClassMonevDashboard', [currentSession.token, { ClassID: classId, CycleID: cycleId }]);
+        allStudents = res.studentsMonev || [];
+        populateDropdowns();
+
+        document.getElementById('monevTableBody').innerHTML = allStudents.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-bold">${s.NIS}</td>
+            <td class="p-3 font-bold text-slate-900">${s.FullName}</td>
+            <td class="p-3">${s.ClassName || '-'}</td>
+            <td class="p-3">${s.GuardianName}</td>
+            <td class="p-3 text-center font-bold">${s.PlansCount} Target</td>
+            <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${s.Status}</span></td>
+            <td class="p-3 text-center">${s.IsParentSigned ? '✅' : '⏳'}</td>
+            <td class="p-3 text-center">${s.IsTeacherSigned ? '✅' : '⏳'}</td>
+            <td class="p-3 text-right">
+              <button onclick="openStudentFromMonev('${s.StudentID}')" class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-[11px] font-bold">
+                Periksa & TTD
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function openStudentFromMonev(studentId) {
+      document.getElementById('wsStudentSelect').value = studentId;
+      document.getElementById('wsCycleSelect').value = document.getElementById('mvCycleSelect').value;
+      switchTab('worksheet');
+      loadWorksheet();
+    }
+
+    async function submitMasterTeacher() {
+      try {
+        const res = await callApi('saveHomeroomTeacher', [currentSession.token, {
+          FullName: document.getElementById('mTeacherName').value,
+          NIP: document.getElementById('mTeacherNip').value,
+          Username: document.getElementById('mTeacherUser').value,
+          Password: document.getElementById('mTeacherPass').value
+        }]);
+        showToast(res.message);
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function submitMasterClass() {
+      try {
+        const res = await callApi('saveClass', [currentSession.token, {
+          ClassName: document.getElementById('mClassName').value,
+          GradeLevel: document.getElementById('mClassLevel').value,
+          HomeroomTeacherID: document.getElementById('mClassTeacherSelect').value
+        }]);
+        showToast(res.message);
+        loadInitialReferences();
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function submitMasterStudentAndParent() {
+      try {
+        const res = await callApi('saveStudent', [currentSession.token, {
+          NIS: document.getElementById('mStuNis').value,
+          FullName: document.getElementById('mStuName').value,
+          Gender: document.getElementById('mStuGender').value,
+          ClassID: document.getElementById('mStuClassSelect').value,
+          FatherName: document.getElementById('mFatherName').value,
+          MotherName: document.getElementById('mMotherName').value,
+          GuardianName: document.getElementById('mGuardianName').value,
+          ParentPhone: document.getElementById('mParentPhone').value
+        }]);
+        showToast(res.message);
+        loadInitialReferences();
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // Inisialisasi ikon saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const saved = localStorage.getItem('genrabb_session');
+      if (saved) {
+        currentSession = JSON.parse(saved);
+        initAppAfterLogin();
+      }
+    });
+  </script>
+</body>
+</html>
